@@ -2,6 +2,8 @@
 
 A lightweight Python (standard library only) CloudTrail log triage tool paired with an incident containment runbook and a 1-page STRIDE threat model for an AWS workload. Designed to run locally or in keyless GitHub Actions CI with $0 AWS spend.
 
+![AWS CloudTrail IR Triage summary card showing GitHub Actions CI run log, five detection rules mapped to MITRE ATT&CK and CIS AWS, containment runbook, and STRIDE threat model](docs/cloudtrail-ir-overview.png)
+
 ## Detections Implemented
 
 | Rule ID | Severity | Mapping | Trigger |
