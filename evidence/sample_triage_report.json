@@ -1,0 +1,81 @@
+{
+  "generated_at": "2026-12-13T13:22:53.105360+00:00",
+  "source": "fixtures/sample_cloudtrail_events.json",
+  "summary": {
+    "events_evaluated": 7,
+    "total_alerts": 5,
+    "by_severity": {
+      "CRITICAL": 2,
+      "HIGH": 2,
+      "MEDIUM": 1,
+      "LOW": 0
+    }
+  },
+  "alerts": [
+    {
+      "rule_id": "IR-PRIV-ESC",
+      "severity": "CRITICAL",
+      "mapping": "MITRE T1098.003 / CIS AWS 1.16",
+      "event_time": "2026-12-13T12:12:00Z",
+      "region": "us-east-1",
+      "event_name": "AttachUserPolicy",
+      "caller": "arn:aws:iam::REDACTED_ACCOUNT_ID:user/ci-builder",
+      "source_ip": "203.0.113.42",
+      "summary": "Caller 'arn:aws:iam::REDACTED_ACCOUNT_ID:user/ci-builder' attached high-privilege policy 'arn:aws:iam::aws:policy/AdministratorAccess' to 'backup-service'.",
+      "containment": "Detach 'arn:aws:iam::aws:policy/AdministratorAccess' from 'backup-service', apply an explicit deny-all quarantine policy if unauthorized, and audit actions.",
+      "alert_id": "CT-001"
+    },
+    {
+      "rule_id": "IR-LOG-TAMPER",
+      "severity": "CRITICAL",
+      "mapping": "MITRE T1562.008 / CIS AWS 3.1",
+      "event_time": "2026-12-13T12:16:00Z",
+      "region": "us-east-1",
+      "event_name": "StopLogging",
+      "caller": "arn:aws:iam::REDACTED_ACCOUNT_ID:user/backup-service",
+      "source_ip": "203.0.113.42",
+      "summary": "Caller 'arn:aws:iam::REDACTED_ACCOUNT_ID:user/backup-service' invoked StopLogging on trail 'org-security-trail'.",
+      "containment": "Re-enable CloudTrail immediately, revoke caller sessions/keys, and preserve remaining S3/CloudWatch logs.",
+      "alert_id": "CT-002"
+    },
+    {
+      "rule_id": "IR-PERSIST-KEY",
+      "severity": "HIGH",
+      "mapping": "MITRE T1098.001 / CIS AWS 1.14",
+      "event_time": "2026-12-13T12:10:00Z",
+      "region": "us-east-1",
+      "event_name": "CreateAccessKey",
+      "caller": "arn:aws:iam::REDACTED_ACCOUNT_ID:user/ci-builder",
+      "source_ip": "203.0.113.42",
+      "summary": "Caller 'arn:aws:iam::REDACTED_ACCOUNT_ID:user/ci-builder' created an IAM access key for another user ('backup-service').",
+      "containment": "Verify change ticket for 'backup-service'; if unauthorized, deactivate and delete the newly issued access key immediately.",
+      "alert_id": "CT-003"
+    },
+    {
+      "rule_id": "IR-STORAGE-EXPOSURE",
+      "severity": "HIGH",
+      "mapping": "MITRE T1530 / CIS AWS 2.1.4",
+      "event_time": "2026-12-13T12:14:00Z",
+      "region": "us-east-1",
+      "event_name": "DeleteBucketPublicAccessBlock",
+      "caller": "arn:aws:iam::REDACTED_ACCOUNT_ID:user/backup-service",
+      "source_ip": "203.0.113.42",
+      "summary": "Caller 'arn:aws:iam::REDACTED_ACCOUNT_ID:user/backup-service' weakened or removed S3 Public Access Block on 'customer-exports-demo'.",
+      "containment": "Restore all four Public Access Block flags on 'customer-exports-demo', review bucket policy/ACLs, and inspect S3 server access logs for downloads.",
+      "alert_id": "CT-004"
+    },
+    {
+      "rule_id": "IR-ROOT-ACTIVITY",
+      "severity": "MEDIUM",
+      "mapping": "CIS AWS 1.7 / SOC 2 CC6.1",
+      "event_time": "2026-12-13T12:20:00Z",
+      "region": "us-east-1",
+      "event_name": "ConsoleLogin",
+      "caller": "arn:aws:iam::REDACTED_ACCOUNT_ID:root",
+      "source_ip": "198.51.100.99",
+      "summary": "AWS Root account invoked 'ConsoleLogin' from 198.51.100.99.",
+      "containment": "Confirm break-glass authorization with security leadership; if unplanned, rotate root credentials and verify hardware MFA.",
+      "alert_id": "CT-005"
+    }
+  ]
+}

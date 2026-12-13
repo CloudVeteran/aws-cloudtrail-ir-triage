@@ -1,0 +1,34 @@
+name: CloudTrail IR Triage CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-triage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependency
+        run: pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: python -m pytest -v
+
+      - name: Run CloudTrail triage on sample incident fixture
+        run: python triage_cloudtrail.py --input fixtures/sample_cloudtrail_events.json --out-prefix evidence/ci_triage
+
+      - name: Upload triage evidence artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudtrail-ir-evidence
+          path: evidence/ci_triage_*
